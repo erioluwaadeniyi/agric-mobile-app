@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { clearAccessToken } from "@/features/auth/services/authService";
+import { clearAccessToken, getCurrentUser } from "@/features/auth/services/authService";
 
 type Product = {
   id: string;
@@ -53,6 +53,9 @@ export function ShopScreen() {
     { product: PRODUCTS[5], quantity: 1 },
   ]);
   const [wishlist, setWishlist] = useState<string[]>(["2", "5"]);
+  const currentUser = getCurrentUser();
+  const username = currentUser?.username?.trim() || "User";
+  const userInitial = username.charAt(0).toUpperCase();
 
   const categories = ["All", "Vegetables", "Fruits", "Grains", "Dairy & Eggs"];
   const filteredProducts = useMemo(() => PRODUCTS.filter((item) =>
@@ -278,7 +281,17 @@ export function ShopScreen() {
 
   const renderProfile = () => (
     <View style={styles.pagePadding}>
-      <View style={styles.profileCard}><Image source={{ uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" }} style={styles.profileAvatar} /><Text style={styles.detailTitle}>Ama Mensah</Text><Text style={styles.unit}>ama.mensah@example.com</Text><View style={styles.memberPill}><Ionicons name="leaf" size={13} color="#087B4D" /><Text style={styles.memberText}>Farm2Table customer</Text></View></View>
+      <View style={styles.profileCard}>
+        <View style={styles.profileAvatar}>
+          <Text style={styles.profileInitial}>{userInitial}</Text>
+        </View>
+        <Text style={styles.detailTitle}>{username}</Text>
+        <Text style={styles.unit}>{currentUser?.email || "Email unavailable"}</Text>
+        <View style={styles.memberPill}>
+          <Ionicons name="leaf" size={13} color="#087B4D" />
+          <Text style={styles.memberText}>Farm2Table customer</Text>
+        </View>
+      </View>
       {[
         { label: "My orders", icon: "receipt-outline", action: () => setPage("orders") },
         { label: "Delivery addresses", icon: "location-outline", action: () => Alert.alert("Addresses", "Your saved home address is shown at checkout.") },
@@ -411,7 +424,8 @@ const styles = StyleSheet.create({
   avatar: { width: 46, height: 46, borderRadius: 23 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#168653" },
   profileCard: { alignItems: "center", backgroundColor: "#FFFFFF", padding: 22, borderRadius: 18, marginBottom: 16 },
-  profileAvatar: { width: 78, height: 78, borderRadius: 39, marginBottom: 9 },
+  profileAvatar: { width: 78, height: 78, borderRadius: 39, marginBottom: 9, backgroundColor: "#DCEDE0", alignItems: "center", justifyContent: "center" },
+  profileInitial: { color: "#087B4D", fontSize: 32, fontWeight: "900" },
   memberPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#E8F2E9", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 15, marginTop: 10 },
   memberText: { color: "#43815A", fontSize: 9, fontWeight: "800" },
   profileMenu: { flexDirection: "row", alignItems: "center", gap: 13, backgroundColor: "#FFFFFF", padding: 16, borderRadius: 14, marginBottom: 9 },
