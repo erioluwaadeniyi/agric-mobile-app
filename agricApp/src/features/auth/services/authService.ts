@@ -9,25 +9,34 @@ const API_BASE_URL = "http://192.168.1.106:5000/api/v1";
 
 let accessToken: string | null = null;
 
+export type AuthUser = {
+  id: string;
+  username: string;
+  email: string;
+  role: "user" | "admin";
+  isEmailVerified: boolean;
+};
+
+let currentUser: AuthUser | null = null;
+
 export function getAccessToken(): string | null {
   return accessToken;
 }
 
+export function getCurrentUser(): AuthUser | null {
+  return currentUser;
+}
+
 export function clearAccessToken(): void {
   accessToken = null;
+  currentUser = null;
 }
 
 type AuthResponse = {
   success: boolean;
   message: string;
   data: {
-    user: {
-      id: string;
-      username: string;
-      email: string;
-      role: "user" | "admin";
-      isEmailVerified: boolean;
-    };
+    user: AuthUser;
     accessToken: string;
   };
 };
@@ -74,12 +83,14 @@ export const authService = {
       password,
     });
     accessToken = response.data.accessToken;
+    currentUser = response.data.user;
     return response;
   },
 
   async login(values: LoginValues): Promise<AuthResponse> {
     const response = await postRequest<AuthResponse>("/auth/signin", values);
     accessToken = response.data.accessToken;
+    currentUser = response.data.user;
     return response;
   },
 
