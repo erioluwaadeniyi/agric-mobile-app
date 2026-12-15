@@ -17,5 +17,3 @@ export type ForgetPasswordValues = {
 export type OtpValues = {
   otp: string;
 };
-
-
