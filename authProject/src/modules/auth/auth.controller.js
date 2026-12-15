@@ -1,3 +1,4 @@
+
 import * as authService from "./auth.service.js";
 import asyncHandler from "../../utils/asyncHandler.js";
 
@@ -95,8 +96,7 @@ export const me = asyncHandler(async (req, res) => {
     data: {
       user: {
         id: req.user._id,
-        firstName: req.user.firstName,
-        lastName: req.user.lastName,
+        username: req.user.username,
         email: req.user.email,
         role: req.user.role,
         isEmailVerified: req.user.isEmailVerified

@@ -46,7 +46,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const profile = await Profile.findOne({
       userId: req.params.userId
-    }).populate("userId", "firstName lastName email");
+    }).populate("userId", "username email");
 
     if (!profile) {
       throw new ApiError(404, "Profile not found");

@@ -7,7 +7,7 @@ export const getAllUsers = async (req, res, next) => {
     const [users, profiles] = await Promise.all([
       User.find()
         .select(
-          "firstName lastName email role isActive isEmailVerified createdAt updatedAt"
+          "username email role isActive isEmailVerified createdAt updatedAt"
         )
         .lean(),
 

@@ -1,20 +1,17 @@
+
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
   {
-    firstName: {
+    username: {
       type: String,
       required: true,
+      unique: true,
       trim: true,
-      maxlength: 50
-    },
-
-    lastName: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 50
+      lowercase: true,
+      minlength: 3,
+      maxlength: 30
     },
 
     email: {
@@ -58,7 +55,6 @@ const userSchema = new mongoose.Schema(
 // Hash password before saving a modified password.
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
-
   this.password = await bcrypt.hash(this.password, 12);
 });
 

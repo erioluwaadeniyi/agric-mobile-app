@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 import User from "../users/user.model.js";
 import Session from "../../models/session.model.js";
@@ -13,16 +14,22 @@ import {
 // Create a new user.
 export const signup = async (data) => {
   const existingUser = await User.findOne({
-    email: data.email
+    $or: [
+      { email: data.email },
+      { username: data.username }
+    ]
   });
 
   if (existingUser) {
-    throw new ApiError(409, "Email already registered");
+    if (existingUser.email === data.email) {
+      throw new ApiError(409, "Email already registered");
+    }
+
+    throw new ApiError(409, "Username already taken");
   }
 
   const user = await User.create({
-    firstName: data.firstName,
-    lastName: data.lastName,
+    username: data.username,
     email: data.email,
     password: data.password
   });
@@ -61,8 +68,7 @@ const createUserSession = async (user) => {
   return {
     user: {
       id: user._id,
-      firstName: user.firstName,
-      lastName: user.lastName,
+      username: user.username,
       email: user.email,
       role: user.role
     },
