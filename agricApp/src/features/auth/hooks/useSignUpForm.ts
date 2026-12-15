@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { useFormValues } from '@/shared/hooks/useFormValues';
 
@@ -14,8 +15,8 @@ const INITIAL_VALUES: SignUpValues = {
   confirmPassword: '',
 };
 
-/** View-model for the sign-up screen: state + behaviour, no UI. */
 export function useSignUpForm() {
+  const router = useRouter();
   const { values, setValue } = useFormValues(INITIAL_VALUES);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -29,13 +30,16 @@ export function useSignUpForm() {
     setIsSubmitting(true);
     try {
       await authService.signUp(values);
-      Alert.alert('Success', 'Your account details are ready!');
-    } catch {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      router.replace('/dashboard');
+    } catch (error) {
+      Alert.alert(
+        'Sign up failed',
+        error instanceof Error ? error.message : 'Please try again.',
+      );
     } finally {
       setIsSubmitting(false);
     }
-  }, [values]);
+  }, [values, router]);
 
   return { values, setValue, submit, isSubmitting };
 }
