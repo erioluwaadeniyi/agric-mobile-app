@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { useFormValues } from '@/shared/hooks/useFormValues';
 
@@ -9,8 +10,8 @@ import { getLoginError } from '../validation/authValidation';
 
 const INITIAL_VALUES: LoginValues = { email: '', password: '' };
 
-/** View-model for the login screen: state + behaviour, no UI. */
 export function useLoginForm() {
+  const router = useRouter();
   const { values, setValue } = useFormValues(INITIAL_VALUES);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,14 +24,17 @@ export function useLoginForm() {
 
     setIsSubmitting(true);
     try {
-      await authService.login(values);
-      Alert.alert('Success', 'You are logged in!');
-    } catch {
-      Alert.alert('Error', 'Login failed. Please try again.');
+      const response = await authService.login(values);
+      router.replace('/dashboard');
+    } catch (error) {
+      Alert.alert(
+        'Login failed',
+        error instanceof Error ? error.message : 'Please try again.',
+      );
     } finally {
       setIsSubmitting(false);
     }
-  }, [values]);
+  }, [values, router]);
 
   return { values, setValue, submit, isSubmitting };
 }
