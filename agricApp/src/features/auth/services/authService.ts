@@ -7,6 +7,16 @@ import {
 
 const API_BASE_URL = "http://192.168.1.106:5000/api/v1";
 
+let accessToken: string | null = null;
+
+export function getAccessToken(): string | null {
+  return accessToken;
+}
+
+export function clearAccessToken(): void {
+  accessToken = null;
+}
+
 type AuthResponse = {
   success: boolean;
   message: string;
@@ -22,45 +32,58 @@ type AuthResponse = {
   };
 };
 
-async function postRequest<T>(
-  endpoint: string,
-  body: unknown,
-): Promise<T> {
+async function postRequest<T>(endpoint: string, body: unknown): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 
   const result = await response.json();
+  if (!response.ok) throw new Error(result.message || "Request failed");
+  return result as T;
+}
 
-  if (!response.ok) {
-    throw new Error(result.message || "Request failed");
-  }
+export async function authenticatedRequest<T>(
+  endpoint: string,
+  method: "GET" | "POST" = "GET",
+  body?: unknown,
+): Promise<T> {
+  if (!accessToken) throw new Error("Please log in first.");
 
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.message || "Request failed");
   return result as T;
 }
 
 export const authService = {
   async signUp(values: SignUpValues): Promise<AuthResponse> {
     const { username, email, password } = values;
-
-    return postRequest<AuthResponse>("/auth/signup", {
+    const response = await postRequest<AuthResponse>("/auth/signup", {
       username,
       email,
       password,
     });
+    accessToken = response.data.accessToken;
+    return response;
   },
 
   async login(values: LoginValues): Promise<AuthResponse> {
-    return postRequest<AuthResponse>("/auth/signin", values);
+    const response = await postRequest<AuthResponse>("/auth/signin", values);
+    accessToken = response.data.accessToken;
+    return response;
   },
 
-  async forgetPassword(
-    _values: ForgetPasswordValues,
-  ): Promise<void> {
+  async forgetPassword(_values: ForgetPasswordValues): Promise<void> {
     throw new Error("Password recovery is not available yet.");
   },
 
